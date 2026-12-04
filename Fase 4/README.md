@@ -31,17 +31,43 @@ O relato das etapas e das justificativas está em [Relatorio_Parte_1.docx](Relat
 
 ## Parte 2 — Classificação com CNN e transferência de aprendizado
 
-Três abordagens no mesmo notebook, todas com Softmax de 4 classes, EarlyStopping na validação e avaliação no conjunto de teste (acurácia, precision, recall, F1 e matriz de confusão):
+Três abordagens no mesmo notebook, todas com Softmax de 4 classes, EarlyStopping na validação e avaliação no conjunto de teste (acurácia, precision, recall, F1 e matriz de confusão).
 
-1. **CNN do zero** — Conv → Pool → Dropout → Dense, pesos aleatórios, até 15 épocas. Acurácia no teste: **86,43%**.
-2. **Feature extraction (ResNet50)** — base ImageNet congelada; só a cabeça de classificação treina. Acurácia no teste: **77,86%**.
-3. **Fine-tuning leve (ResNet50)** — descongela as últimas camadas a partir do modelo de feature extraction. Acurácia no teste: **94,29%**.
+### CNN do zero
+
+Conv → Pool → Dropout → Dense, pesos aleatórios, até 15 épocas. Acurácia no teste: **86,43%**.
+
+![Matriz de confusão — CNN do zero](Prints/matriz_confusao_cnn.png)
+
+*Matriz de confusão no conjunto de teste — CNN treinada do zero.*
+
+### Feature extraction (ResNet50)
+
+Base ImageNet congelada; só a cabeça de classificação treina. Acurácia no teste: **77,86%**.
+
+![Matriz de confusão — Feature extraction](Prints/matriz_confusao_fe.png)
+
+*Matriz de confusão no conjunto de teste — ResNet50 com feature extraction.*
+
+### Fine-tuning leve (ResNet50)
+
+Descongela as últimas camadas a partir do modelo de feature extraction. Acurácia no teste: **94,29%**.
+
+![Matriz de confusão — Fine-tuning](Prints/matriz_confusao_ft.png)
+
+*Matriz de confusão no conjunto de teste — ResNet50 com fine-tuning leve.*
+
+### Comparação dos três modelos
 
 O fine-tuning ficou à frente nas quatro métricas (acurácia, precisão, recall e F1 macro). O ganho clínico mais claro está em `historico_infarto`: os falsos negativos para `normal` caíram de 10 (feature extraction) para 2 após o fine-tuning.
 
+![Comparação das métricas no teste](Prints/comparacao_metricas_2x2.png)
+
+*Painel 2×2: acurácia, precisão, recall e F1 (macro) no teste — CNN, feature extraction e fine-tuning.*
+
 **Protótipo.** No final do notebook, `files.upload()` recebe uma imagem de ECG. O pré-processamento é o mesmo da Parte 1 (RGB, 224×224, `preprocess_input` do ResNet50). A predição usa o modelo de fine-tuning e mostra a classe do `label_map` com a confiança.
 
-As evidências das matrizes e do painel 2×2 estão em [Prints/](Prints/). O relato da Parte 2 está em [Relatorio_Parte_2.docx](Relatorio_Parte_2.docx).
+O relato da Parte 2 está em [Relatorio_Parte_2.docx](Relatorio_Parte_2.docx).
 
 ## Como executar
 
